@@ -31,6 +31,7 @@ idp:
         - http://127.0.0.1:3000/co-review/auth/sso/callback
         - http://co-review.zen8labs.io/co-review/auth/sso/callback
         - https://co-review.zen8labs.io/co-review/auth/sso/callback
+        - http://vtnet-codev.netbird.selfhosted/co-review/auth/sso/callback
     - client-id: boot-rbac-client
       redirect-uris:
         - http://localhost:9015/api/auth/sso/callback
