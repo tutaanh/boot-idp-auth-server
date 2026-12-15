@@ -1,0 +1,302 @@
+server:
+  port: 9014
+
+spring:
+  application:
+    name: boot-idp-auth-server
+  thymeleaf:
+    cache: false
+
+logging:
+  level:
+    com.hello.idp_auth_server: DEBUG
+
+# Add more users or redirect URIs as needed for your local setup.
+idp:
+  issuer: http://localhost:9014
+  signing-key-id: boot-idp-signing-key
+  # Optional PEM keys for stable signing across restarts. If omitted, a new RSA key pair is generated on startup.
+  # signing-private-key-pem: |
+  #   -----BEGIN PRIVATE KEY-----
+  #   ...
+  #   -----END PRIVATE KEY-----
+  authorization-code-ttl-seconds: 600
+  access-token-ttl-seconds: 3600
+  clients:
+    - client-id: litellm-test
+      redirect-uris:
+        - http://localhost:3000/auth/sso/callback
+        - http://127.0.0.1:3000/auth/sso/callback
+        - http://localhost:3000/co-review/auth/sso/callback
+        - http://127.0.0.1:3000/co-review/auth/sso/callback
+        - http://co-review.zen8labs.io/co-review/auth/sso/callback
+        - https://co-review.zen8labs.io/co-review/auth/sso/callback
+    - client-id: boot-rbac-client
+      redirect-uris:
+        - http://localhost:9015/api/auth/sso/callback
+        - http://127.0.0.1:9015/api/auth/sso/callback
+  users:
+    - sub: test
+      email: test@example.com
+      name: Local Test User
+      password: test123
+      preferred-username: test
+      roles: ["admin"]
+      departments-name: ""
+      departments-fullname: Backend Engineer - Phòng Trí tuệ Nhân tạo - Trung tâm Nền tảng Công nghệ và Chuyển đổi số - Tổng công ty Mạng lưới Viettel
+      departments-id:
+      staff-code: "100001"
+      company-title: Software Engineer
+      phone: "0900000001"
+    - sub: tuzaku
+      email: tuzaku@example.com
+      name: Tuzaku
+      password: test123
+      preferred-username: tuzaku
+      roles: ["admin"]
+      departments-name: ""
+      departments-fullname: Frontend Engineer - Phòng Trí tuệ Nhân tạo - Trung tâm Nền tảng Công nghệ và Chuyển đổi số - Tổng công ty Mạng lưới Viettel
+      departments-id:
+      staff-code: "100002"
+      company-title: Backend Engineer
+      phone: "0900000002"
+    - sub: vegeta
+      email: vegeta@example.com
+      name: Vegeta, Prince of All Saiyans
+      password: test123
+      preferred-username: vegeta
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Data Scientist - Phòng Marketing và chạy Ads - Trung tâm Nền tảng Công nghệ và Chuyển đổi số - Tổng công ty Mạng lưới Viettel
+      departments-id:
+      staff-code: "100003"
+      company-title: Frontend Developer
+      phone: "0900000003"
+    - sub: goku
+      email: goku@example.com
+      name: Son Go Ku
+      password: test123
+      preferred-username: goku
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Local Dev Department
+      departments-id:
+      staff-code: "100004"
+      company-title: Database Consultant
+      phone: "0900000004"
+    - sub: git-editor
+      email: git.editor@example.com
+      name: Git Editor
+      password: test123
+      preferred-username: git-editor
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Local Dev Department
+      departments-id:
+      staff-code: "100005"
+      company-title: Git Modifier
+      phone: "0900000005"
+    - sub: co-leader
+      email: co.leader@example.com
+      name: Co Leader
+      password: test123
+      preferred-username: co-leader
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Local Dev Department
+      departments-id:
+      staff-code: "100006"
+      company-title: Senior Coordinator
+      phone: "0900000006"
+    - sub: u101
+      email: u101@example.com
+      name: U101
+      password: test123
+      preferred-username: u101
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 1 - Phòng Department 1 - Trung tâm Center 1 - Tổng công ty Corporation 1
+      departments-id:
+      staff-code: "100101"
+      company-title: Job Title 1
+      phone: "0900000101"
+    - sub: u1011
+      email: u1011@example.com
+      name: U1011
+      password: test123
+      preferred-username: u1011
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 1 - Phòng Department 1 - Trung tâm Center 1 - Tổng công ty Corporation 1
+      departments-id:
+      staff-code: "1001011"
+      company-title: Job Title 1
+      phone: "0900001011"
+    - sub: u1012
+      email: u1012@example.com
+      name: U1012
+      password: test123
+      preferred-username: u1012
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 1 - Phòng Department 1 - Trung tâm Center 1 - Tổng công ty Corporation 1
+      departments-id:
+      staff-code: "1001012"
+      company-title: Job Title 1
+      phone: "0900001012"
+    - sub: u102
+      email: u102@example.com
+      name: U102
+      password: test123
+      preferred-username: u102
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 2 - Phòng Department 1 - Trung tâm Center 1 - Tổng công ty Corporation 1
+      departments-id:
+      staff-code: "100102"
+      company-title: Job Title 2
+      phone: "0900000102"
+    - sub: u1021
+      email: u1021@example.com
+      name: U1021
+      password: test123
+      preferred-username: u1021
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 2 - Phòng Department 1 - Trung tâm Center 1 - Tổng công ty Corporation 1
+      departments-id:
+      staff-code: "1001021"
+      company-title: Job Title 2
+      phone: "0900001021"
+    - sub: u1022
+      email: u1022@example.com
+      name: U1022
+      password: test123
+      preferred-username: u1022
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 2 - Phòng Department 1 - Trung tâm Center 1 - Tổng công ty Corporation 1
+      departments-id:
+      staff-code: "1001022"
+      company-title: Job Title 2
+      phone: "0900001022"
+    - sub: u103
+      email: u103@example.com
+      name: U103
+      password: test123
+      preferred-username: u103
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 3 - Phòng Department 1 - Trung tâm Center 1 - Tổng công ty Corporation 1
+      departments-id:
+      staff-code: "100103"
+      company-title: Job Title 3
+      phone: "0900000103"
+    - sub: u104
+      email: u104@example.com
+      name: U104
+      password: test123
+      preferred-username: u104
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 4 - Phòng Department 1 - Trung tâm Center 1 - Tổng công ty Corporation 1
+      departments-id:
+      staff-code: "100104"
+      company-title: Job Title 4
+      phone: "0900000104"
+    - sub: u105
+      email: u105@example.com
+      name: U105
+      password: test123
+      preferred-username: u105
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 5 - Phòng Department 1 - Trung tâm Center 1 - Tổng công ty Corporation 1
+      departments-id:
+      staff-code: "100105"
+      company-title: Job Title 5
+      phone: "0900000105"
+    - sub: u106
+      email: u106@example.com
+      name: U106
+      password: test123
+      preferred-username: u106
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 6 - Phòng Department 1 - Trung tâm Center 1 - Tổng công ty Corporation 1
+      departments-id:
+      staff-code: "100106"
+      company-title: Job Title 6
+      phone: "0900000106"
+    - sub: u201
+      email: u201@example.com
+      name: U201
+      password: test123
+      preferred-username: u201
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 1 - Phòng Department 2 - Trung tâm Center 2 - Tổng công ty Corporation 2
+      departments-id:
+      staff-code: "100201"
+      company-title: Job Title 1
+      phone: "0900000201"
+    - sub: u202
+      email: u202@example.com
+      name: U202
+      password: test123
+      preferred-username: u202
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 2 - Phòng Department 2 - Trung tâm Center 2 - Tổng công ty Corporation 2
+      departments-id:
+      staff-code: "100202"
+      company-title: Job Title 2
+      phone: "0900000202"
+    - sub: u203
+      email: u203@example.com
+      name: U203
+      password: test123
+      preferred-username: u203
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 3 - Phòng Department 2 - Trung tâm Center 2 - Tổng công ty Corporation 2
+      departments-id:
+      staff-code: "100203"
+      company-title: Job Title 3
+      phone: "0900000203"
+    - sub: u204
+      email: u204@example.com
+      name: U204
+      password: test123
+      preferred-username: u204
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 4 - Phòng Department 2 - Trung tâm Center 2 - Tổng công ty Corporation 2
+      departments-id:
+      staff-code: "100204"
+      company-title: Job Title 4
+      phone: "0900000204"
+    - sub: u205
+      email: u205@example.com
+      name: U205
+      password: test123
+      preferred-username: u205
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 5 - Phòng Department 2 - Trung tâm Center 2 - Tổng công ty Corporation 2
+      departments-id:
+      staff-code: "100205"
+      company-title: Job Title 5
+      phone: "0900000205"
+    - sub: u206
+      email: u206@example.com
+      name: U206
+      password: test123
+      preferred-username: u206
+      roles: ["user"]
+      departments-name: ""
+      departments-fullname: Job Title 6 - Phòng Department 2 - Trung tâm Center 2 - Tổng công ty Corporation 2
+      departments-id:
+      staff-code: "100206"
+      company-title: Job Title 6
+      phone: "0900000206"

@@ -1,0 +1,414 @@
+{
+  "info": {
+    "_postman_id": "c4e8f1a2-9b3d-4f6e-a1c2-8d7e6f5a4b3c",
+    "name": "boot-idp-auth-server",
+    "description": "Test the local OIDC-style IdP SSO flow for co-review.\n\nRun requests in order:\n1. Login (POST /login) — saves `code` from Location header\n2. Token Exchange (POST /token) — saves `accessToken`\n3. Userinfo (GET /userinfo)\n\nOptional: Service Info and Authorize (returns HTML only).\n\n**Important:** The Login request has redirects disabled. Do not enable \"Automatically follow redirects\" or Postman will try to call localhost:3000.\n\nAuthorization codes are single-use. Re-run Login before Token Exchange if you get `invalid_grant`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:9014"
+    },
+    {
+      "key": "clientId",
+      "value": "litellm-test"
+    },
+    {
+      "key": "redirectUri",
+      "value": "http://localhost:3000/auth/sso/callback"
+    },
+    {
+      "key": "codeVerifier",
+      "value": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+    },
+    {
+      "key": "codeChallenge",
+      "value": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+    },
+    {
+      "key": "state",
+      "value": "test-state-value"
+    },
+    {
+      "key": "nonce",
+      "value": "test-nonce"
+    },
+    {
+      "key": "scope",
+      "value": "openid profile email offline_access"
+    },
+    {
+      "key": "email",
+      "value": "test@example.com"
+    },
+    {
+      "key": "password",
+      "value": "test123"
+    },
+    {
+      "key": "code",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "SSO Flow",
+      "item": [
+        {
+          "name": "0. Service Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            },
+            "description": "Optional sanity check. Returns service metadata and configured users."
+          },
+          "response": []
+        },
+        {
+          "name": "1. Authorize (HTML only)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/authorize?response_type=code&client_id={{clientId}}&redirect_uri={{redirectUri}}&scope={{scope}}&state={{state}}&nonce={{nonce}}&code_challenge={{codeChallenge}}&code_challenge_method=S256",
+              "host": ["{{baseUrl}}"],
+              "path": ["authorize"],
+              "query": [
+                {
+                  "key": "response_type",
+                  "value": "code"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{clientId}}"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "{{redirectUri}}"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}"
+                },
+                {
+                  "key": "state",
+                  "value": "{{state}}"
+                },
+                {
+                  "key": "nonce",
+                  "value": "{{nonce}}"
+                },
+                {
+                  "key": "code_challenge",
+                  "value": "{{codeChallenge}}"
+                },
+                {
+                  "key": "code_challenge_method",
+                  "value": "S256"
+                }
+              ]
+            },
+            "description": "Optional. Returns the login HTML page (same as opening in a browser). Does not issue an authorization code."
+          },
+          "response": []
+        },
+        {
+          "name": "2. Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 302 Found', function () {",
+                  "    pm.response.to.have.status(302);",
+                  "});",
+                  "",
+                  "const location = pm.response.headers.get('Location');",
+                  "",
+                  "pm.test('Location header contains authorization code', function () {",
+                  "    pm.expect(location, 'Location header missing').to.be.a('string');",
+                  "    pm.expect(location).to.include('code=');",
+                  "    pm.expect(location).to.include('state=' + pm.collectionVariables.get('state'));",
+                  "});",
+                  "",
+                  "if (location) {",
+                  "    const code = new URL(location).searchParams.get('code');",
+                  "    pm.test('Authorization code extracted', function () {",
+                  "        pm.expect(code, 'code query param missing').to.be.a('string').and.not.empty;",
+                  "    });",
+                  "    pm.collectionVariables.set('code', code);",
+                  "    console.log('Saved code:', code);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "response_type",
+                  "value": "code",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{clientId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "{{redirectUri}}",
+                  "type": "text"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "{{state}}",
+                  "type": "text"
+                },
+                {
+                  "key": "nonce",
+                  "value": "{{nonce}}",
+                  "type": "text"
+                },
+                {
+                  "key": "code_challenge",
+                  "value": "{{codeChallenge}}",
+                  "type": "text"
+                },
+                {
+                  "key": "code_challenge_method",
+                  "value": "S256",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["login"]
+            },
+            "description": "Authenticates the user and returns a 302 redirect with the authorization code in the Location header.\n\nRedirects are disabled for this request — copy the code from Location, or let the test script save it to the `code` collection variable."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "response": []
+        },
+        {
+          "name": "3. Token Exchange",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test('access_token is present', function () {",
+                  "    pm.expect(json.access_token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "pm.test('token_type is Bearer', function () {",
+                  "    pm.expect(json.token_type).to.eql('Bearer');",
+                  "});",
+                  "",
+                  "pm.test('id_token is present', function () {",
+                  "    pm.expect(json.id_token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "if (json.id_token) {",
+                  "    const header = JSON.parse(atob(json.id_token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/')));",
+                  "    pm.test('id_token uses RS256', function () {",
+                  "        pm.expect(header.alg).to.eql('RS256');",
+                  "        pm.expect(header.kid).to.be.a('string').and.not.empty;",
+                  "    });",
+                  "}",
+                  "",
+                  "pm.test('scope is present', function () {",
+                  "    pm.expect(json.scope).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('accessToken', json.access_token);",
+                  "console.log('Saved accessToken:', json.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "authorization_code",
+                  "type": "text"
+                },
+                {
+                  "key": "code",
+                  "value": "{{code}}",
+                  "type": "text"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "{{redirectUri}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{clientId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "code_verifier",
+                  "value": "{{codeVerifier}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/token",
+              "host": ["{{baseUrl}}"],
+              "path": ["token"]
+            },
+            "description": "Exchanges the authorization code for tokens. Requires a fresh `code` from the Login request.\n\nRun Login again if you see `invalid_grant` (codes are single-use)."
+          },
+          "response": []
+        },
+        {
+          "name": "4. JWKS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('JWKS contains RSA signing key', function () {",
+                  "    pm.expect(json.keys).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(json.keys[0].kty).to.eql('RSA');",
+                  "    pm.expect(json.keys[0].alg).to.eql('RS256');",
+                  "    pm.expect(json.keys[0].use).to.eql('sig');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/.well-known/jwks.json",
+              "host": ["{{baseUrl}}"],
+              "path": [".well-known", "jwks.json"]
+            },
+            "description": "Returns the public key set used to verify RS256 id_token signatures."
+          },
+          "response": []
+        },
+        {
+          "name": "5. Userinfo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test('sub is present', function () {",
+                  "    pm.expect(json.sub).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "pm.test('email is present', function () {",
+                  "    pm.expect(json.email).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "pm.test('Viettel-style fields are present', function () {",
+                  "    pm.expect(json).to.have.property('preferred_username');",
+                  "    pm.expect(json).to.have.property('roles');",
+                  "    pm.expect(json).to.have.property('fullname');",
+                  "    pm.expect(json).to.have.property('username');",
+                  "    pm.expect(json).to.have.property('staff_code');",
+                  "    pm.expect(json).to.have.property('company_title');",
+                  "    pm.expect(json).to.have.property('phone');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/userinfo",
+              "host": ["{{baseUrl}}"],
+              "path": ["userinfo"]
+            },
+            "description": "Returns user claims for the access token issued by Token Exchange."
+          },
+          "response": []
+        }
+      ],
+      "description": "Full SSO API flow for Postman.\n\nRun 2 → 3 → 4 → 5 in order after starting the IdP with `./mvnw spring-boot:run`."
+    }
+  ]
+}

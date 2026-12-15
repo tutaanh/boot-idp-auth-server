@@ -1,0 +1,11 @@
+.git
+.idea
+.vscode
+target
+*.iml
+postman
+HELP.md
+Dockerfile
+docker-compose.yml
+.dockerignore
+.env

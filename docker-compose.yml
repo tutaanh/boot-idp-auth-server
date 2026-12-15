@@ -1,0 +1,29 @@
+services:
+  boot-idp-auth-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: boot-idp-auth-server:local
+    container_name: boot-idp-auth-server
+    ports:
+      # App listens on 9014 inside the container. On the server, point nginx at this port.
+      # Set BIND_ADDR=127.0.0.1 in .env if nginx is on the same host and the port should not be public.
+      - "${BIND_ADDR:-0.0.0.0}:${HOST_PORT:-9014}:9014"
+    environment:
+      SERVER_PORT: 9014
+      # Values come from .env (copy .env.example); defaults below are for local.
+      # Public base URL after nginx (FE / SSO_BASE_URL). Used as JWT "iss".
+      IDP_ISSUER: ${IDP_ISSUER:-http://localhost:9014}
+      # Serve routes under /mock-idp so public URLs match without nginx stripping the prefix.
+      # Example: /mock-idp/authorize, /mock-idp/login, /mock-idp/token, /mock-idp/.well-known/jwks.json
+      #
+      # nginx should forward the full path, e.g.:
+      #   location /mock-idp/ {
+      #     proxy_pass http://127.0.0.1:9014;
+      #     proxy_set_header Host $host;
+      #     proxy_set_header X-Forwarded-Proto $scheme;
+      #     proxy_set_header X-Forwarded-Prefix /mock-idp;
+      #   }
+      # Do not use proxy_pass .../ with a trailing slash — that would strip /mock-idp and 404.
+      SERVER_SERVLET_CONTEXT_PATH: ${CONTEXT_PATH:-}
+    restart: unless-stopped
